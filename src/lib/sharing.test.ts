@@ -48,7 +48,21 @@ describe('sharedView', () => {
 describe('sharedWrite', () => {
   it("stores personal fields under the invitee's email and shared fields on the note", () => {
     const data = sharedWrite(
-      { title: 'T', content: 'C', preview: 'P', color: 'sky', rev: 3, baseRev: 2, device: 'd', updatedAt: 9, folderId: 'f', order: 'a2', pinned: true, locked: false },
+      {
+        title: 'T',
+        content: 'C',
+        preview: 'P',
+        color: 'sky',
+        pendingFirst: true,
+        rev: 3,
+        baseRev: 2,
+        device: 'd',
+        updatedAt: 9,
+        folderId: 'f',
+        order: 'a2',
+        pinned: true,
+        locked: false,
+      },
       'bob@x.com',
     )
     expect(data).toEqual({
@@ -56,6 +70,7 @@ describe('sharedWrite', () => {
       content: 'C',
       preview: 'P',
       color: 'sky',
+      pendingFirst: true,
       rev: 3,
       baseRev: 2,
       device: 'd',

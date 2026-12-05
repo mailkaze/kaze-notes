@@ -27,6 +27,8 @@ export interface Note {
   /** Protegida: para verla hay que verificarse en el dispositivo (huella, Face ID, PIN…). Opcional en notas antiguas. */
   locked?: boolean
   color: NoteColorId | null
+  /** Modo "Pendientes arriba": en las listas de casillas, las marcadas bajan detrás de las pendientes. */
+  pendingFirst?: boolean
   trashed: boolean
   trashedAt: number | null
   createdAt: number

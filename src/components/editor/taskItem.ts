@@ -14,15 +14,30 @@ export const ReorderableTaskItem = TaskItem.extend({
     if (!parent) return null
     return (props: NodeViewRendererProps) => {
       const view = parent(props)
+      const getPos = typeof props.getPos === 'function' ? props.getPos : () => undefined
+      const checkbox = view.dom.querySelector<HTMLInputElement>(':scope > label > input[type="checkbox"]')
+      // Se adelanta al de TipTap, que enfoca el editor al marcar (en el móvil abre el teclado): marca sin enfocarlo.
+      checkbox?.parentElement?.addEventListener(
+        'change',
+        (event) => {
+          event.stopPropagation()
+          const { editor } = props
+          const pos = getPos()
+          const node = pos === undefined ? null : editor.state.doc.nodeAt(pos)
+          if (!editor.isEditable || pos === undefined || !node) {
+            checkbox.checked = !checkbox.checked
+            return
+          }
+          editor.view.dispatch(editor.state.tr.setNodeMarkup(pos, undefined, { ...node.attrs, checked: checkbox.checked }))
+        },
+        true,
+      )
       const grip = document.createElement('span')
       grip.className = 'task-grip'
       grip.contentEditable = 'false'
       grip.title = t('Drag to reorder', 'Arrastra para reordenar')
       grip.innerHTML = GRIP_SVG
-      grip.addEventListener('pointerdown', (event) => {
-        const getPos = typeof props.getPos === 'function' ? props.getPos : () => undefined
-        startTaskDrag(event, props.editor.view, getPos)
-      })
+      grip.addEventListener('pointerdown', (event) => startTaskDrag(event, props.editor.view, getPos))
       view.dom.insertBefore(grip, view.dom.firstChild)
       return {
         ...view,

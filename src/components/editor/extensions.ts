@@ -13,6 +13,7 @@ import { docToWhatsApp, hasFormattingHtml, looksLikeWhatsApp, whatsAppToHtml } f
 import { Attachment } from './attachment'
 import { EmojiSuggestion, type EmojiMenuController } from './EmojiMenu'
 import { Ink } from './ink'
+import { PendingFirst } from './pendingFirst'
 import { ReorderableTaskItem } from './taskItem'
 
 /**
@@ -175,6 +176,7 @@ export function createExtensions({ emoji, reorderableTasks = false }: EditorExte
           `${checked ? t('Done', 'Hecho') : t('To do', 'Pendiente')}: ${node.textContent || t('empty task', 'tarea vacía')}`,
       },
     }),
+    PendingFirst,
     Attachment,
     Ink,
     Placeholder.configure({ placeholder: t('Write something…', 'Escribe algo…') }),

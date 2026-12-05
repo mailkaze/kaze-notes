@@ -1,6 +1,6 @@
 import type { Editor } from '@tiptap/core'
 import { useEditorState } from '@tiptap/react'
-import { ExternalLink, Italic, List, Paperclip, SquareCheck, Strikethrough, Underline } from 'lucide-react'
+import { ArrowDownWideNarrow, ExternalLink, Italic, List, Paperclip, SquareCheck, Strikethrough, Underline } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { t } from '../../lib/i18n'
 import { BoldIcon } from '../ui/controls'
@@ -36,8 +36,16 @@ function ToolButton({ label, shortcut, active, onClick, children }: ToolButtonPr
   )
 }
 
+interface FormatToolbarProps {
+  editor: Editor
+  onAttach: () => void
+  /** Modo "Pendientes arriba" de la nota. */
+  pendingFirst: boolean
+  onTogglePendingFirst: () => void
+}
+
 /** Barra discreta de formatos. Sin selección, el formato se aplica a lo que se escriba después. */
-export function FormatToolbar({ editor, onAttach }: { editor: Editor; onAttach: () => void }) {
+export function FormatToolbar({ editor, onAttach, pendingFirst, onTogglePendingFirst }: FormatToolbarProps) {
   const state = useEditorState({
     editor,
     selector: ({ editor: e }) => ({
@@ -92,6 +100,9 @@ export function FormatToolbar({ editor, onAttach }: { editor: Editor; onAttach: 
         onClick={() => run((c) => c.toggleTaskList())}
       >
         <SquareCheck size={18} />
+      </ToolButton>
+      <ToolButton label={t('Pending on top', 'Pendientes arriba')} active={pendingFirst} onClick={onTogglePendingFirst}>
+        <ArrowDownWideNarrow size={18} />
       </ToolButton>
       <span className="toolbar-sep" aria-hidden />
       <ToolButton label={t('Attach file', 'Adjuntar archivo')} onClick={onAttach}>

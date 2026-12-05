@@ -78,6 +78,10 @@ Signing out first sends what is pending and waits a few seconds for the cloud. I
 
 On an iPad, write with the Apple Pencil anywhere in a note: a handwriting area appears where the pencil lands and grows as you write near its bottom. Your finger scrolls and edits text as usual. While the pencil is in use the note is not editable, so iPadOS Scribble cannot turn the strokes into text; a tap with your finger makes it editable again. Strokes are saved inside the note as vector points, so they scale with the note's width.
 
+## Pending on top
+
+The "Pending on top" button in the format toolbar (next to the checkbox button) turns on a shopping-list mode for that note: in every checklist, unchecked items stay first and checked items move below them, each group keeping its order. Checking an item moves it down; unchecking it moves it back up after the pending ones. It is off by default, can be switched at any time and is saved in the note (and shared with the people it is shared with, since it reorders the text everyone sees).
+
 ## WhatsApp compatibility
 
 Copying from a note puts WhatsApp syntax on the clipboard: `*bold*`, `_italic_`, `~strike~`, `- ` bullets and `☐` / `☑` checkboxes. Pasting WhatsApp text (with those markers) restores the formatting. WhatsApp has no underline, so underline stays inside the app only.
@@ -92,7 +96,7 @@ This only locks the interface. The content is still stored unencrypted in Firest
 
 The share button in a note's header asks for another user's email. That person sees a bell in the top bar, and tapping it shows "The user … wants to share a note with you" with Accept and Reject. Only accounts allowed to use the app (see `OWNER_EMAIL`) can actually receive it; an invitation to anyone else stays pending until the owner removes it.
 
-Once accepted, the title, the text (with its attachments) and the color are shared and sync between both people. Folder, order, pin and protection are each person's own choice. The same button shows that the note is shared and with whom, adds more people, and stops sharing: the owner can remove anyone (pending or accepted), and an invited person can stop sharing, after which they no longer see it. The note always stays in the account of the person who created it; if the owner moves it to the trash, invited people stop seeing it, and they never get it in their own trash.
+Once accepted, the title, the text (with its attachments), the color and the "Pending on top" mode are shared and sync between both people. Folder, order, pin and protection are each person's own choice. The same button shows that the note is shared and with whom, adds more people, and stops sharing: the owner can remove anyone (pending or accepted), and an invited person can stop sharing, after which they no longer see it. The note always stays in the account of the person who created it; if the owner moves it to the trash, invited people stop seeing it, and they never get it in their own trash.
 
 Editing at the same time works like editing on two devices: changes arrive live while you are not typing, and if both people change the same note at once the other version is kept as a "(conflict)" copy.
 
@@ -105,7 +109,7 @@ Known limits:
 ## Data model
 
 - `users/{uid}/folders/{id}` — `name`, `parentId`, `order`
-- `users/{uid}/notes/{id}` — `title`, `content` (TipTap JSON string), `preview`, `folderId`, `order`, `pinned`, `locked`, `color`, `trashed`, `trashedAt`, plus `rev`/`baseRev`/`device` stamped on each title/content save (a save based on an older `rev` than the one a device holds keeps that device's version as a "(conflict)" copy; notes from older app versions have none)
+- `users/{uid}/notes/{id}` — `title`, `content` (TipTap JSON string), `preview`, `folderId`, `order`, `pinned`, `locked`, `color`, `pendingFirst` (optional), `trashed`, `trashedAt`, plus `rev`/`baseRev`/`device` stamped on each title/content save (a save based on an older `rev` than the one a device holds keeps that device's version as a "(conflict)" copy; notes from older app versions have none)
 - Shared notes add `ownerEmail` (the rules only accept the owner's own email), `invited` and `members` (lists of emails) and `prefs.<email>` with each invited person's `folderId`, `order`, `pinned` and `locked`. Members find them with a collection-group query on `members` (index in `firestore.indexes.json`); only members can read a shared note
 - `invites/{ownerUid}:{noteId}:{email}` — pending invitation: `ownerUid`, `ownerEmail`, `noteId`, `email`, `createdAt` (nothing from the note). Only the invitee and the owner can read it; it is written and removed in the same batch as the note's `invited` / `members`
 - Storage: `users/{uid}/notes/{noteId}/{timestamp}-{random}-{file}`

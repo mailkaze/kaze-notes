@@ -228,13 +228,13 @@ describe('pending invitee', () => {
 describe('member', () => {
   beforeEach(() => seed({ invited: [], members: [BOB.email, CAROL.email], prefs: { [CAROL.email]: { pinned: true } } }))
 
-  it('reads the note and edits title, text and color and its own folder, order, pin and lock', async () => {
+  it('reads the note and edits title, text, color and pending-on-top mode and its own folder, order, pin and lock', async () => {
     const bob = as(BOB)
     await assertSucceeds(getDoc(noteRef(bob)))
     await assertSucceeds(
       setDoc(
         noteRef(bob),
-        { title: 'T', content: 'C', preview: 'P', color: 'sky', rev: 2, baseRev: 1, device: 'd', updatedAt: 9 },
+        { title: 'T', content: 'C', preview: 'P', color: 'sky', pendingFirst: true, rev: 2, baseRev: 1, device: 'd', updatedAt: 9 },
         { merge: true },
       ),
     )

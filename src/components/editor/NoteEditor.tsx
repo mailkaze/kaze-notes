@@ -13,6 +13,7 @@ import {
   registerFlush,
   rejectedVersion,
   setFullscreen,
+  setPendingFirst,
   updateNote,
   useApp,
 } from '../../state/store'
@@ -22,6 +23,7 @@ import { createExtensions } from './extensions'
 import { FormatToolbar } from './FormatToolbar'
 import { LockedNote } from './LockedNote'
 import { NoteHeader } from './NoteHeader'
+import { setPendingFirstMode } from './pendingFirst'
 import './editor.css'
 
 const SAVE_DELAY = 600
@@ -232,6 +234,15 @@ function EditorScreen({ noteId }: { noteId: string }) {
     setTitle(remoteTitle)
   }, [remoteTitle, resync])
 
+  // ---------- Modo "Pendientes arriba" ----------
+  // Se guarda en la nota: al abrirla, o si lo cambia otro dispositivo, el editor lo sigue sin reordenar nada.
+  const pendingFirst = Boolean(note?.pendingFirst)
+  useEffect(() => setPendingFirstMode(editor.view, pendingFirst), [editor, pendingFirst])
+  const togglePendingFirst = () => {
+    setPendingFirstMode(editor.view, !pendingFirst, true)
+    setPendingFirst(noteId, !pendingFirst)
+  }
+
   // ---------- Texto que la nube rechazó ----------
   // Vuelve al editor (también al abrir la nota más tarde) y queda pendiente: la siguiente edición lo reenvía.
   useEffect(() => {
@@ -310,7 +321,12 @@ function EditorScreen({ noteId }: { noteId: string }) {
       onDrop={onDrop}
     >
       <NoteHeader note={note} />
-      <FormatToolbar editor={editor} onAttach={() => fileRef.current?.click()} />
+      <FormatToolbar
+        editor={editor}
+        onAttach={() => fileRef.current?.click()}
+        pendingFirst={pendingFirst}
+        onTogglePendingFirst={togglePendingFirst}
+      />
       {/* El indicador de sincronización solo lo explica en un tooltip, que en el iPad no se ve. */}
       {tooLarge && (
         <p className="note-too-large" role="alert">

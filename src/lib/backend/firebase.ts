@@ -71,6 +71,7 @@ function toNote(id: string, d: DocumentData): Note {
   if (typeof d.rev === 'number') note.rev = d.rev
   if (typeof d.baseRev === 'number') note.baseRev = d.baseRev
   if (typeof d.device === 'string') note.device = d.device
+  if (d.pendingFirst === true) note.pendingFirst = true
   if (typeof d.ownerEmail === 'string') note.ownerEmail = d.ownerEmail
   if (Array.isArray(d.invited)) note.invited = d.invited.filter((e): e is string => typeof e === 'string')
   if (Array.isArray(d.members)) note.members = d.members.filter((e): e is string => typeof e === 'string')

@@ -369,6 +369,7 @@ function sameNote(a: Note, b: Note) {
     a.pinned === b.pinned &&
     a.locked === b.locked &&
     a.color === b.color &&
+    Boolean(a.pendingFirst) === Boolean(b.pendingFirst) &&
     a.trashed === b.trashed &&
     a.title === b.title &&
     a.content === b.content &&
@@ -892,6 +893,10 @@ export function setPinned(id: string, pinned: boolean) {
 
 export function setColor(id: string, color: NoteColorId | null) {
   commit([{ type: 'setNote', id, data: { color } }])
+}
+
+export function setPendingFirst(id: string, pendingFirst: boolean) {
+  commit([{ type: 'setNote', id, data: { pendingFirst } }])
 }
 
 const isViewing = (id: string) => {

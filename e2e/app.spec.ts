@@ -246,6 +246,47 @@ test('a checkbox typed with [ ] below a list joins it and can be dragged to its 
   await expect(items.nth(1).locator('p')).toHaveText('uno')
 })
 
+test('"pending on top" mode keeps unchecked items first and is saved in the note', async ({ page }) => {
+  await newNote(page, 'Compra')
+  await page.locator('.ProseMirror').click()
+  await page.getByRole('button', { name: 'Casilla de verificación' }).click()
+  for (const [i, item] of ['uno', 'dos', 'tres'].entries()) {
+    if (i) await page.keyboard.press('Enter')
+    await page.keyboard.type(item)
+  }
+  const items = page.locator('.ProseMirror ul[data-type="taskList"] > li')
+  const texts = () => items.locator('p').allTextContents()
+  const box = (text: string) => items.filter({ hasText: text }).locator('input[type="checkbox"]')
+  const mode = page.getByRole('button', { name: 'Pendientes arriba' })
+
+  // Desactivado por defecto: marcar no mueve nada.
+  await expect(mode).toHaveAttribute('aria-pressed', 'false')
+  await box('uno').click()
+  await expect.poll(texts).toEqual(['uno', 'dos', 'tres'])
+
+  await mode.click()
+  await expect(mode).toHaveAttribute('aria-pressed', 'true')
+  await expect.poll(texts).toEqual(['dos', 'tres', 'uno'])
+  await box('dos').click()
+  await expect.poll(texts).toEqual(['tres', 'dos', 'uno'])
+  await box('uno').click()
+  await expect.poll(texts).toEqual(['tres', 'uno', 'dos'])
+
+  // Al volver a la nota sigue en este modo.
+  await backToNotes(page)
+  await page.getByTestId('note-card').filter({ hasText: 'Compra' }).click()
+  await expect(mode).toHaveAttribute('aria-pressed', 'true')
+  await expect.poll(texts).toEqual(['tres', 'uno', 'dos'])
+  await box('tres').click()
+  await expect.poll(texts).toEqual(['uno', 'tres', 'dos'])
+
+  // Y se puede desactivar en cualquier momento.
+  await mode.click()
+  await expect(mode).toHaveAttribute('aria-pressed', 'false')
+  await box('uno').click()
+  await expect.poll(texts).toEqual(['uno', 'tres', 'dos'])
+})
+
 test('typed and pasted links become plain links (S15)', async ({ page }) => {
   await newNote(page, '', 'Mira https://example.com ')
   const link = page.locator('.ProseMirror a[href="https://example.com"]')

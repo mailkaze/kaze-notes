@@ -1,13 +1,14 @@
 import type { Note } from './types'
 
-// Una nota compartida sigue en la cuenta de quien la creó. Título, contenido (con sus adjuntos) y color son de
-// todos; carpeta, orden, fijado y protección los decide cada invitado y se guardan en `prefs.<su correo>`.
+// Una nota compartida sigue en la cuenta de quien la creó. Título, contenido (con sus adjuntos), color y modo
+// "Pendientes arriba" (reordena el contenido) son de todos; carpeta, orden, fijado y protección los decide cada
+// invitado y se guardan en `prefs.<su correo>`.
 
 /** Campos que cada invitado decide por su cuenta. */
 export const PERSONAL_FIELDS = ['folderId', 'order', 'pinned', 'locked'] as const
 
 /** Campos comunes que un invitado puede cambiar (las reglas de Firestore permiten los mismos). */
-export const SHARED_FIELDS = ['title', 'content', 'preview', 'color', 'rev', 'baseRev', 'device', 'updatedAt'] as const
+export const SHARED_FIELDS = ['title', 'content', 'preview', 'color', 'pendingFirst', 'rev', 'baseRev', 'device', 'updatedAt'] as const
 
 type PersonalField = (typeof PERSONAL_FIELDS)[number]
 type SharedField = (typeof SHARED_FIELDS)[number]

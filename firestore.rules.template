@@ -55,10 +55,10 @@ service cloud.firestore {
       return listOf(request.resource.data, field).toSet() == listOf(resource.data, field).toSet().difference([me()].toSet());
     }
 
-    // Miembro: edita lo común (título, contenido, color y marcas de revisión) y sus preferencias.
+    // Miembro: edita lo común (título, contenido, color, modo "Pendientes arriba" y marcas de revisión) y sus preferencias.
     function editsShared() {
       return me() in listOf(resource.data, 'members')
-        && onlyChanges(['title', 'content', 'preview', 'color', 'rev', 'baseRev', 'device', 'updatedAt', 'prefs'])
+        && onlyChanges(['title', 'content', 'preview', 'color', 'pendingFirst', 'rev', 'baseRev', 'device', 'updatedAt', 'prefs'])
         && onlyMyPrefs();
     }
 
